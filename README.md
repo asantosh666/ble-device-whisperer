@@ -18,13 +18,13 @@ The reverse-engineering is the moat: these are not invented protocols. Every com
 
 ## Run it locally
 
-No build step, no dependencies, works offline:
+No build step, no dependencies, works offline — but it uses JavaScript ES modules, so it must be served over HTTP (opening `index.html` directly via `file://` is blocked by the browser's CORS rules and leaves a blank page). From this directory:
 
 ```
-open index.html
+python3 -m http.server 8000
 ```
 
-Or serve it from any static host. To get the free live URL for judging: push this repo to GitHub and enable **GitHub Pages** (repo Settings → Pages → source: your publish branch). The site is plain `index.html` + `css/` + `js/` with ES modules, so it deploys as-is.
+Then open **http://localhost:8000**. Any static host works the same way. To get the free live URL for judging: push this repo to GitHub and enable **GitHub Pages** (repo Settings → Pages → source: your publish branch). The site is plain `index.html` + `css/` + `js/` with ES modules, so it deploys as-is.
 
 ## How it's used
 

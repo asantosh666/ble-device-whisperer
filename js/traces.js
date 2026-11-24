@@ -44,6 +44,7 @@ export function runScenario(scenario) {
       note: step.expectedNote,
       ok: result.ok,
       notifications: result.notifications,
+      notifyKind: result.notifyKind || null,
     };
   });
 }

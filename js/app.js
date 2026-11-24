@@ -1,7 +1,8 @@
 // Debugger UI wiring. The protocol/peripheral/scenario layers are pure modules;
 // this file only connects them to the DOM.
-import { hexToBytes, bytesToHex, decodeBattery, decodeStatus } from './protocols.js';
+import { hexToBytes, bytesToHex } from './protocols.js';
 import { peripheralFor, SCENARIOS, runScenario } from './traces.js';
+import { describeNotification } from './labels.js';
 
 const logEl = document.getElementById('log');
 const inputEl = document.getElementById('hex-input');
@@ -50,20 +51,6 @@ function appendLogLine(dir, body, decoded) {
   logEl.scrollTop = logEl.scrollHeight;
 }
 
-function describeNotification(bytes) {
-  if (!Array.isArray(bytes)) return '';
-  const battery = decodeBattery(bytes);
-  const status = decodeStatus(bytes);
-  const parts = [];
-  if (battery) {
-    parts.push(`battery L${battery.left}% R${battery.right}% case${battery.cases}%${battery.charging ? ' [charging]' : ''}`);
-  }
-  if (status) {
-    parts.push(`ANC=${status.anc} gameMode=${status.gameMode}`);
-  }
-  return parts.length ? parts.join(' · ') : 'raw reply (no decoder matched)';
-}
-
 function showError(msg) {
   errorEl.textContent = msg;
 }
@@ -84,7 +71,7 @@ function sendCommand() {
   const peripheral = currentPeripheral();
   if (peripheral === null) {
     // Universal mode: loop the raw bytes back, no protocol validation.
-    appendLogLine('NOTIFY', bytesToHex(bytes), describeNotification(bytes));
+    appendLogLine('NOTIFY', bytesToHex(bytes), describeNotification(bytes, null, null));
     return;
   }
 
@@ -94,7 +81,7 @@ function sendCommand() {
     return;
   }
   for (const note of result.notifications) {
-    appendLogLine('NOTIFY', bytesToHex(note), describeNotification(note));
+    appendLogLine('NOTIFY', bytesToHex(note), describeNotification(note, activeProfile, result.notifyKind));
   }
 }
 
@@ -145,7 +132,7 @@ function runOneScenario(scenario) {
       continue;
     }
     for (const note of r.notifications) {
-      appendLogLine('NOTIFY', bytesToHex(note), describeNotification(note));
+      appendLogLine('NOTIFY', bytesToHex(note), describeNotification(note, scenario.device, r.notifyKind));
     }
   }
   appendLogLine('EVENT', '■ scenario complete');

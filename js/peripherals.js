@@ -19,6 +19,7 @@ export function createHohemPeripheral() {
         ok: true,
         note: `Accepted AA55 frame (cmd 0x66) — gimbal status returned`,
         notifications: [HOHEM_STATUS.slice()],
+        notifyKind: 'gimbal-status',
       };
     },
   };
@@ -38,6 +39,7 @@ export function createNuuPeripheral() {
           ok: true,
           note: 'Handshake acknowledged on 0x1001',
           notifications: [NUU_ACK.slice()],
+          notifyKind: 'handshake-ack',
         };
       }
       if (cmd.op === 'eq') {
@@ -54,6 +56,7 @@ export function createNuuPeripheral() {
           ok: true,
           note: `EQ preset ${cmd.preset} applied on 0x000B`,
           notifications: [note],
+          notifyKind: 'eq-status',
         };
       }
       return { ok: false, note: 'Unknown command', notifications: [] };
