@@ -1,3 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLE Device Whisperer</title></head>
-<body><div id="app"></div><script type="module" src="js/app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BLE Device Whisperer</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <h1>BLE DEVICE WHISPERER</h1>
+    <p class="tagline">two gadgets, one translator</p>
+    <p class="sub">A reverse-engineering workbench that speaks the raw Bluetooth languages of a Hohem gimbal and a pair of NUU earbuds — stitched into a single decoder. No app, no cloud, no hardware: just the bytes.</p>
+  </header>
+
+  <div class="seam" aria-hidden="true"><span>// HOHEM AA55</span><span class="stitch">~~~~~~~~~~~~~~~</span><span>NUU F7/FF //</span></div>
+
+  <section class="profile-bar">
+    <span class="label">ACTIVE PROFILE</span>
+    <div class="profiles" role="group" aria-label="Device profile">
+      <button class="profile is-active" data-profile="hohem">Hohem gimbal</button>
+      <button class="profile" data-profile="nuu">NUU Buds</button>
+      <button class="profile" data-profile="universal">Universal hex</button>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="panel command-panel">
+      <h2>COMMAND PAD</h2>
+      <p class="hint">Type a raw hex command. The active peripheral validates it and answers with a decoded notification.</p>
+      <div class="pad">
+        <input id="hex-input" type="text" spellcheck="false" autocomplete="off" placeholder="FF 02 01 00" aria-label="Hex command">
+        <button id="send-btn" class="btn-send">SEND →</button>
+      </div>
+      <p id="pad-error" class="error" role="alert" aria-live="polite"></p>
+
+      <h2 class="log-head">DECODED LOG <button id="clear-log" class="btn-clear">clear</button></h2>
+      <div id="log" class="log" aria-live="polite"></div>
+    </section>
+
+    <section class="panel scenario-panel">
+      <h2>GUIDED SCENARIOS</h2>
+      <p class="hint">Click RUN to watch a real walkthrough, narrated in plain language. Every byte here was recovered by taking apart the actual devices.</p>
+      <div id="scenario-rail" class="scenario-rail"></div>
+    </section>
+  </main>
+
+  <footer class="credit">
+    Built from reverse-engineered protocols. Frankenstein category: two incompatible gadgets, one translator.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
