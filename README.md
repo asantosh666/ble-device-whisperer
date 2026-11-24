@@ -1,0 +1,60 @@
+# BLE DEVICE WHISPERER
+
+> Two gadgets, one translator.
+
+A self-contained web dashboard that "speaks" the proprietary Bluetooth Low Energy languages of two unrelated gadgets — reverse-engineered from the ground up — and lets you fire hand-built command frames and watch decoded notifications stream back.
+
+Built for **Kiroween 2026** (Frankenstein category): stitch incompatible technologies into something that shouldn't work, but does.
+
+## What it is
+
+Most BLE tools can talk to a device only if you have the vendor app and the physical hardware. This tool removes both. It is a pure front-end, no backend, no accounts, no Web Bluetooth, and **no physical device required**. It drives *virtual peripherals* that implement the real protocols discovered by reverse-engineering the actual products:
+
+- **Hohem iSteady MT2 gimbal** — frames begin `AA 55`, carry a length byte, a sum-of-bytes mod-256 checksum, and an `FF` terminator (written in 20-byte chunks). A valid status request gets a deterministic gimbal-status notification back.
+- **NUU Buds** — commands live on GATT service `A001`. Handshake is `FF 02 01 00` on characteristic `1001`; EQ presets are `F7 02 {0..4} 00` on characteristic `000B`. Notifications decode into battery level (bytes 0–2 masked `0x7F`, charging bit `0x80`) and status (ANC at byte 3, game mode at byte 5).
+- **Universal hex pad** — a raw command pad for poking any byte string at the active peripheral, with inline validation errors.
+
+The reverse-engineering is the moat: these are not invented protocols. Every command byte and decoder comes from decompiling the vendors' own Android apps and confirming the frames on real hardware.
+
+## Run it locally
+
+No build step, no dependencies, works offline:
+
+```
+open index.html
+```
+
+Or serve it from any static host. To get the free live URL for judging: push this repo to GitHub and enable **GitHub Pages** (repo Settings → Pages → source: your publish branch). The site is plain `index.html` + `css/` + `js/` with ES modules, so it deploys as-is.
+
+## How it's used
+
+1. Pick a device profile: **Hohem**, **NUU Buds**, or **Universal**.
+2. On the right, click a guided scenario card (e.g. *"Wake the gimbal & check its mode"* or *"Switch the earbuds to a new EQ preset"*). Each step's real command bytes are sent to the virtual peripheral and the decoded notifications stream into the log on the left.
+3. Or use the command pad: type a hex string such as `AA 55 07 00 00 66 02 6F FF` and hit **SEND**. Invalid hex shows an inline error and is never sent.
+
+The guided rail exists so a judge who has never seen a BLE protocol can follow along: every scenario narrates what the bytes mean in plain language. The debugger surface underneath is the real thing — raw hex in, decoded bytes out.
+
+## Frankenstein theme
+
+Two gadgets that have nothing to do with each other — a camera gimbal and a pair of earbuds — are stitched into a single translator. Their protocols could not be more different (length-prefixed checksummed frames vs. fixed opcodes on named characteristics), yet the tool speaks both through one interface, with visible "stitched seam" styling marking where the two halves are joined.
+
+## How Kiro was used
+
+Development was **spec-driven** with Kiro throughout. The `.kiro/` directory at the repo root is intentionally committed (not gitignored) and contains:
+
+- `.kiro/specs/ble-device-whisperer/spec.md` — the intent, goals, non-goals, constraints, and approach that drove the build. Features were implemented against this spec, task by task, with tests written before code (TDD).
+- `.kiro/steering/project.md` — project-wide steering rules Kiro followed (plain HTML/CSS/JS, no build step, no external assets, deterministic replay, real RE byte values only).
+- `.kiro/hooks/README.md` — hooks documentation for the workflow.
+
+The build proceeded as a sequence of small, test-first tasks: protocol codecs → virtual peripherals → scenario/trace library → debugger UI → write-up. Each task has a committed test suite (`node --test`) proving the behavior.
+
+## Tests
+
+```
+node --test          # all unit tests (18)
+node --check js/app.js  # syntax check for the browser entry point
+```
+
+## License
+
+MIT — see `LICENSE`.
