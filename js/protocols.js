@@ -1,4 +1,4 @@
-// Protocol codecs for the two reverse-engineered BLE gadgets.
+// Protocol codecs for the two BLE gadgets, following the documented protocol tables.
 // Hohem gimbal uses AA55-framed commands; NUU Buds uses F7/FF commands on A001.
 
 export const HO_HEM = Object.freeze({ head: [0xAA, 0x55], terminator: 0xFF });

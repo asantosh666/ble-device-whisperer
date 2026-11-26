@@ -1,7 +1,7 @@
 // Guided scenario / trace library.
 // Each scenario is a scripted walkthrough a judge can click through. Steps use
-// the real reverse-engineered command bytes; the virtual peripherals answer
-// with deterministic notifications, so replay is identical every time.
+// the documented command bytes; the virtual peripherals answer
+// with deterministic simulated notifications, so replay is identical every time.
 
 import { createHohemPeripheral, createNuuPeripheral } from './peripherals.js';
 
@@ -30,7 +30,7 @@ export const SCENARIOS = [
     id: 'hohem-motor-torque-check',
     device: 'hohem',
     title: 'Check motor torque',
-    blurb: 'Before trusting a gimbal with your camera, you want to know its motors are alive. We send the same verified status request (command 0x66) and read the status frame that comes back. The capture shows a status reply, not a labelled torque number, so this confirms the gimbal is responding rather than reporting a torque value.',
+    blurb: 'Before trusting a gimbal with your camera, you want to know its motors are alive. We send the same documented status request (command 0x66) and read the simulated status frame that comes back. The reply is a status frame, not a labelled torque number, so this confirms the gimbal is responding rather than reporting a torque value.',
     steps: [
       { commandHex: 'AA 55 07 00 00 66 02 6F FF', expectedNote: 'status request, used to check the motors respond' },
     ],

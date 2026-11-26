@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A self-contained static web dashboard that "speaks" two real reverse-engineered BLE protocols (Hohem gimbal AA55, NUU Buds F7/FF) via a virtual peripheral and recorded traces, demoable by judges with zero hardware.
+**Goal:** A self-contained static web dashboard that "speaks" two BLE protocols as documented in the project overview (Hohem gimbal AA55, NUU Buds F7/FF) via a virtual peripheral and simulated traces, demoable by judges with zero hardware.
 
-**Architecture:** Pure ES modules for protocol codecs, virtual peripherals, and a scenario/trace library, unit-tested in Node with the built-in test runner (no dependencies). A thin DOM layer (`app.js`) wires the codecs into a reverse-engineering debugger UI with a guided scenario rail. Everything is static HTML/CSS/JS — no build, no backend, hosted on GitHub Pages.
+**Architecture:** Pure ES modules for protocol codecs, virtual peripherals, and a scenario/trace library, unit-tested in Node with the built-in test runner (no dependencies). A thin DOM layer (`app.js`) wires the codecs into a debugger-style UI with a guided scenario rail. Everything is static HTML/CSS/JS — no build, no backend, hosted on GitHub Pages.
 
 **Tech Stack:** HTML5, CSS3, vanilla JavaScript ES modules, Node built-in `node --test` (dev only), GitHub Pages.
 
@@ -103,7 +103,7 @@ test('hexToBytes rejects odd length and non-hex', () => {
 test('checksum8 sums mod 256', () => {
   assert.equal(checksum8([0x07, 0x00, 0x00, 0x66, 0x02]), 111);
 });
-test('validateHohemFrame accepts the recorded frame', () => {
+test('validateHohemFrame accepts the documented frame', () => {
   const r = validateHohemFrame(hexToBytes('AA 55 07 00 00 66 02 6F FF'));
   assert.equal(r.valid, true);
 });
