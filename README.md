@@ -40,18 +40,20 @@ Two gadgets that have nothing to do with each other — a camera gimbal and a pa
 
 ## How Kiro was used
 
-Development was **spec-driven** with Kiro throughout. The `.kiro/` directory at the repo root is intentionally committed (not gitignored) and contains:
+The project is **spec-driven**. The `.kiro/` directory at the repo root is intentionally committed (not gitignored) and contains:
 
-- `.kiro/specs/ble-device-whisperer/spec.md` — the intent, goals, non-goals, constraints, and approach that drove the build. Features were implemented against this spec, task by task, with tests written before code (TDD).
-- `.kiro/steering/project.md` — project-wide steering rules Kiro followed (plain HTML/CSS/JS, no build step, no external assets, deterministic replay, real RE byte values only).
+- `.kiro/specs/ble-device-whisperer/spec.md` — intent, goals, non-goals, constraints, and approach. It is the contract every feature is built against.
+- `.kiro/steering/project.md` — project-wide steering rules (plain HTML/CSS/JS, no build step, no external assets, deterministic replay, real RE byte values only).
 - `.kiro/hooks/README.md` — hooks documentation for the workflow.
 
-The build proceeded as a sequence of small, test-first tasks: protocol codecs → virtual peripherals → scenario/trace library → debugger UI → write-up. Each task has a committed test suite (`node --test`) proving the behavior.
+The initial scaffold was built task-by-task against that spec, with tests written before code (TDD): protocol codecs → virtual peripherals → scenario/trace library → debugger UI → write-up.
+
+**Genuine Kiro agent work:** a Kiro agent was given the task of adding a third Hohem scenario. It read the committed spec and steering first, and — importantly — **refused to invent a motor-torque opcode** that wasn't in the captured data, because the steering rule requires frames to match real captures ("fidelity is the moat"). It proposed options and, once directed, reused the already-verified `0x66` status frame (`AA 55 07 00 00 66 02 6F FF`) to add a truthful "Check motor torque" scenario to `js/traces.js` plus a matching test in `test/traces.test.js`. It ran `node --test` (all passing) and committed the change as `7a6cd9`. This demonstrates a spec/steering-following Kiro agent and a fidelity gate that avoided fabricating protocol data.
 
 ## Tests
 
 ```
-node --test          # all unit tests (18)
+node --test          # all unit tests (25)
 node --check js/app.js  # syntax check for the browser entry point
 ```
 
