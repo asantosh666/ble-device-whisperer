@@ -21,16 +21,16 @@ The two gadgets chosen have nothing in common:
 - a **Hohem iSteady MT2 camera gimbal**, and
 - a pair of **NUU Buds** wireless earbuds.
 
-Their Bluetooth "dialects" could not be more different. This project reverse-engineered both from the ground up and joined them into a single interface with one shared command pad, log, and set of guided walkthroughs — with a visible "stitched seam" motif marking where the two halves are spliced together.
+Their Bluetooth "dialects" could not be more different. This project joins both into a single interface with one shared command pad, log, and set of guided walkthroughs — with a visible "stitched seam" motif marking where the two halves are spliced together.
 
-The reverse-engineering is the hard part and the real value: every command byte and decoder comes from decompiling the vendors' own Android apps and confirming the frames on real hardware.
+**Honesty note:** the protocol details below are taken from this project overview. Nobody decompiled the vendors' apps for this project, and no frames were confirmed on real hardware. The Hohem MT2 gimbal is bricked (Error 01) and the NUU Buds were never tested. Hardware confirmation is still pending.
 
 ---
 
 ## What you actually do with it
 
 1. **Pick a device profile** — Hohem, NUU Buds, or Universal.
-2. **Click a guided scenario** on the right (for example, *"Switch the earbuds to a new EQ preset"*). Each step's real command bytes are sent, and the decoded reply streams into the log on the left.
+2. **Click a guided scenario** on the right (for example, *"Switch the earbuds to a new EQ preset"*). Each step's command bytes are sent, and the decoded reply streams into the log on the left.
 3. **Or type raw hex** into the command pad (e.g. `AA 55 07 00 00 66 02 6F FF`) and hit **SEND**. Invalid hex is caught inline and never sent.
 
 The guided cards exist so a judge who has never seen a Bluetooth protocol can follow along — every scenario explains, in plain language, what the bytes mean. Underneath, the debugger surface is the real thing: raw hex in, decoded bytes out.
@@ -39,10 +39,10 @@ The guided cards exist so a judge who has never seen a Bluetooth protocol can fo
 
 ## How it works (no hardware needed)
 
-Normally a tool like this needs the physical gadget connected. This one doesn't. Instead it uses **virtual peripherals** — small programs that faithfully replay how the real devices behave:
+Normally a tool like this needs the physical gadget connected. This one doesn't. Instead it uses **virtual peripherals** — small programs that imitate how the devices are described to behave:
 
-- They **validate real command frames** (the same structure the gadgets expect).
-- They answer with **deterministic, captured notification traces** — the actual reply bytes the real devices sent, so a replay is byte-for-byte identical every time.
+- They **validate command frames** against the structure described in this overview (header, length, checksum, terminator).
+- They answer with **deterministic, simulated notifications**. The reply bytes are placeholders, not captured from a real device. Replay is byte-for-byte identical every time.
 
 That makes the demo reliable and instant: no Bluetooth pairing, no drivers, no risk of a flaky connection in front of judges. It works fully offline in a browser.
 
@@ -94,8 +94,11 @@ Then open **http://localhost:8000** in your browser.
 
 ## Status
 
-- ✅ Feature complete — 6 build tasks plus a review-fix pass.
-- ✅ 24 automated tests passing; independent code review clean.
+- ✅ Feature complete: 6 build tasks, a review-fix pass, and a third scenario ("Check motor torque").
+- ✅ 25 automated tests pass. They check internal consistency, not agreement with real devices.
 - ✅ Runs fully offline, no hardware, no build step.
-- ⏳ **Remaining before submission:** genuinely use Kiro on the repo (for the judging criterion), then update the README's "How Kiro was used" honestly; push to a public GitHub repo, enable GitHub Pages for the live URL, record a short demo video (shot list in `docs/demo-script.md`), and fill out the Devpost form.
+- ✅ Repo is public on GitHub: https://github.com/asantosh666/ble-device-whisperer
+- ✅ Kiro has genuinely worked on the repo: it added the third scenario and test (commit `7a6dcd9`) and the README "How Kiro was used" section (commit `d531cde`).
+- ⚠️ **Replies are simulated** and **hardware confirmation is pending** (gimbal bricked with Error 01, buds never tested).
+- ⏳ **Remaining before submission:** enable GitHub Pages for the live URL, record a short demo video (shot list in `docs/demo-script.md`; it must be public on YouTube and show Kiro on screen), and fill out the Devpost form.
 - ⏰ **Deadline:** Friday, December 4, 2026, 2:00 PM Pacific.

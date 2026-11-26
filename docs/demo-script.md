@@ -11,7 +11,7 @@ Goal: show the project working end-to-end, with the two unrelated protocols visi
 
 ### 0:00–0:15 — Hook
 Show the masthead: **BLE DEVICE WHISPERER — two gadgets, one translator**.
-Narrate: *"This tool speaks the private Bluetooth languages of two gadgets that have nothing in common — a camera gimbal and a pair of earbuds. I reverse-engineered both from their own apps. No hardware needed."*
+Narrate: *"This tool speaks the private Bluetooth languages of two gadgets that have nothing in common — a camera gimbal and a pair of earbuds. The protocols come from my project notes, and the device replies are simulated. No hardware needed."*
 
 ### 0:15–1:15 — Scenario 1: Hohem gimbal (AA55 frames)
 Click the **"Wake the gimbal & check its mode"** card. Let the log stream.
@@ -30,6 +30,8 @@ Narrate: *"You can also hand-type raw frames. Invalid bytes are caught inline an
 Narrate: *"Two incompatible protocols, one translator — and it all runs in the browser. Built with Kiro using spec-driven development."* Hold on the final frame.
 
 ## Notes
-- Each scenario runs deterministically from recorded real traces — the replay is identical every time, so the video always matches what a judge sees at the live URL.
+- Each scenario runs deterministically from simulated replies (not captured from real hardware), so the replay is identical every time, so the video always matches what a judge sees at the live URL.
+- **Show Kiro on screen** at some point: open `.kiro/specs/ble-device-whisperer/spec.md`, a hook, or `.kiro/steering/project.md` in Kiro.
+- Say plainly in the video that replies are simulated and hardware confirmation is pending.
 - Don't exceed 3:00. If anything, cut the command-pad segment before trimming the two scenario walkthroughs — those are the core of the story.
-- Upload to YouTube as **public or unlisted**, then paste the URL into the Devpost "demo video" field.
+- Upload to YouTube as **public** (not unlisted), then paste the URL into the Devpost "demo video" field.

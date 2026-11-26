@@ -2,19 +2,24 @@
 
 > Two gadgets, one translator.
 
-A self-contained web dashboard that "speaks" the proprietary Bluetooth Low Energy languages of two unrelated gadgets — reverse-engineered from the ground up — and lets you fire hand-built command frames and watch decoded notifications stream back.
+A self-contained web dashboard that "speaks" the proprietary Bluetooth Low Energy languages of two unrelated gadgets, as described in the project overview, and lets you fire hand-built command frames and watch decoded notifications stream back. The device replies are **simulated**; see [Honest status](#honest-status) below.
 
 Built for **Kiroween 2026** (Frankenstein category): stitch incompatible technologies into something that shouldn't work, but does.
 
 ## What it is
 
-Most BLE tools can talk to a device only if you have the vendor app and the physical hardware. This tool removes both. It is a pure front-end, no backend, no accounts, no Web Bluetooth, and **no physical device required**. It drives *virtual peripherals* that implement the real protocols discovered by reverse-engineering the actual products:
+Most BLE tools can talk to a device only if you have the vendor app and the physical hardware. This tool removes both. It is a pure front-end, no backend, no accounts, no Web Bluetooth, and **no physical device required**. It drives *virtual peripherals* that implement the protocols as written up in `PROJECT-OVERVIEW.md`. Those protocol details have **not** been confirmed on real hardware:
 
 - **Hohem iSteady MT2 gimbal** — frames begin `AA 55`, carry a length byte, a sum-of-bytes mod-256 checksum, and an `FF` terminator (written in 20-byte chunks). A valid status request gets a deterministic gimbal-status notification back.
 - **NUU Buds** — commands live on GATT service `A001`. Handshake is `FF 02 01 00` on characteristic `1001`; EQ presets are `F7 02 {0..4} 00` on characteristic `000B`. Notifications decode into battery level (bytes 0–2 masked `0x7F`, charging bit `0x80`) and status (ANC at byte 3, game mode at byte 5).
 - **Universal hex pad** — a raw command pad for poking any byte string at the active peripheral, with inline validation errors.
 
-The reverse-engineering is the moat: these are not invented protocols. Every command byte and decoder comes from decompiling the vendors' own Android apps and confirming the frames on real hardware.
+## Honest status
+- **Protocol source:** the frame formats and command bytes come from the project overview. Nobody decompiled the vendors' apps for this project, and no frames were confirmed on real hardware.
+- **Replies are simulated:** the virtual peripherals return fixed placeholder bytes. They are not captured traces from a real device.
+- **Hardware confirmation is pending:** the Hohem iSteady MT2 gimbal is bricked (Error 01) and the NUU Buds were never tested. Until one of them is tested, treat every byte here as unverified.
+- **Tests:** 25 automated tests pass. They check that the code is self-consistent (checksums, parsing, deterministic replay). They do not prove the protocols match real devices.
+- **Repo:** public on GitHub at https://github.com/asantosh666/ble-device-whisperer.
 
 ## Run it locally
 
@@ -48,7 +53,7 @@ The project is **spec-driven**. The `.kiro/` directory at the repo root is inten
 
 The initial scaffold was built task-by-task against that spec, with tests written before code (TDD): protocol codecs → virtual peripherals → scenario/trace library → debugger UI → write-up.
 
-**Genuine Kiro agent work:** a Kiro agent was given the task of adding a third Hohem scenario. It read the committed spec and steering first, and — importantly — **refused to invent a motor-torque opcode** that wasn't in the captured data, because the steering rule requires frames to match real captures ("fidelity is the moat"). It proposed options and, once directed, reused the already-verified `0x66` status frame (`AA 55 07 00 00 66 02 6F FF`) to add a truthful "Check motor torque" scenario to `js/traces.js` plus a matching test in `test/traces.test.js`. It ran `node --test` (all passing) and committed the change as `7a6cd9`. This demonstrates a spec/steering-following Kiro agent and a fidelity gate that avoided fabricating protocol data.
+**Genuine Kiro agent work:** a Kiro agent was given the task of adding a third Hohem scenario. It read the committed spec and steering first, and — importantly — **refused to invent a motor-torque opcode** that wasn't among the frames the project already uses, because the steering rule asks for frames that match the documented protocol and not invented ones. It proposed options and, once directed, reused the existing `0x66` status frame (`AA 55 07 00 00 66 02 6F FF`) to add a truthful "Check motor torque" scenario to `js/traces.js` plus a matching test in `test/traces.test.js`. It ran `node --test` (all passing) and committed the change as `7a6dcd9`. A follow-up commit, `d531cde`, added this README section. The scenario's blurb says the reply is a status frame and does not claim a torque value. The agent followed the spec and steering and did not fabricate protocol data.
 
 ## Tests
 
