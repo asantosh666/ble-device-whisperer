@@ -12,8 +12,8 @@ The demo must work **entirely on its own, with no physical hardware connected**.
 ## Goals
 
 - A single-page web app that demos with zero setup: open a URL, click a scenario, watch raw hex commands go out and decoded notifications come back.
-- Faithfully model the **real** protocols discovered by RE: Hohem AA55 frames and NUU Buds A001 commands, validated and decoded with the actual framing rules.
-- Make the RE depth visible and legible to non-expert judges through a guided layer of clickable scenario cards that narrate each flow in plain language.
+- Model the documented protocol tables from the project overview (unverified on hardware): Hohem AA55 frames and NUU Buds A001 commands, validated and decoded with the documented framing rules.
+- Make the documented protocol depth visible and legible to non-expert judges through a guided layer of clickable scenario cards that narrate each flow in plain language.
 - Demonstrate spec-driven Kiro usage (`.kiro/` directory at repo root) for the Technological Implementation criterion.
 - Produce the submission artifacts: public GitHub repo + OSS license, live GitHub Pages URL, <3-min demo video, write-up.
 
@@ -22,7 +22,7 @@ The demo must work **entirely on its own, with no physical hardware connected**.
 - No backend server, database, or accounts.
 - No Web Bluetooth / no live connection to physical devices in the primary path.
 - No new protocol research during the build; only the two protocols already documented are in scope.
-- Not a general-purpose BLE tool — it is a curated, deterministic demo of known traces.
+- Not a general-purpose BLE tool — it is a curated, deterministic demo of scripted simulated exchanges.
 
 ## Constraints
 
@@ -33,7 +33,7 @@ The demo must work **entirely on its own, with no physical hardware connected**.
 
 ## Approaches
 
-- **A — Pure static app with simulated device (chosen).** No backend. A "virtual peripheral" module holds device state and answers commands from scripted, simulated traces: it validates Hohem AA55 frames (length byte, sum-of-bytes mod-256 checksum, FF terminator, 20-byte chunks) and NUU Buds F7/FF commands on A001, then streams back the exact notification bytes the real devices sent, decoding them live. Runs from any static host; no hardware, HTTPS, or Web Bluetooth friction; deterministic and instant-loading. Best fit for a judge-facing demo.
+- **A — Pure static app with simulated device (chosen).** No backend. A "virtual peripheral" module holds device state and answers commands from scripted, simulated traces: it validates Hohem AA55 frames (length byte, sum-of-bytes mod-256 checksum, FF terminator, 20-byte chunks) and NUU Buds F7/FF commands on A001, then streams back simulated notification bytes, decoding them live. Runs from any static host; no hardware, HTTPS, or Web Bluetooth friction; deterministic and instant-loading. Best fit for a judge-facing demo.
 - **B — Same + optional live Web Bluetooth mode.** Adds a real-device path (Chrome/Edge + HTTPS, device must be nearby). More code and failure surface; judges won't have the hardware, so it adds little to scoring. Rejected for v1; could be a stretch goal.
 - **C — Backend relay.** Server performs protocol work, thin browser client. Overkill for a static demo, harder to host, adds moving parts. Rejected.
 
