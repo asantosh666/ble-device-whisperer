@@ -26,6 +26,15 @@ export const SCENARIOS = [
       { commandHex: 'F7 02 02 00', expectedNote: 'apply EQ preset 2' },
     ],
   },
+  {
+    id: 'hohem-motor-torque-check',
+    device: 'hohem',
+    title: 'Check motor torque',
+    blurb: 'Before trusting a gimbal with your camera, you want to know its motors are alive. We send the same verified status request (command 0x66) and read the status frame that comes back. The capture shows a status reply, not a labelled torque number, so this confirms the gimbal is responding rather than reporting a torque value.',
+    steps: [
+      { commandHex: 'AA 55 07 00 00 66 02 6F FF', expectedNote: 'status request, used to check the motors respond' },
+    ],
+  },
 ];
 
 export function peripheralFor(device) {
